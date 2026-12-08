@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lightfloodnet-g0"
+version = "0.1.0"
+description = "Lightweight Sentinel-1 water segmentation using learned downsampling and DySample"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "LICENSES/*.txt"]
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=1.5",
+    "rasterio>=1.3",
+    "scipy>=1.10",
+    "torch>=2.1",
+]
+
+[project.optional-dependencies]
+train = ["albumentations==1.3.1", "opencv-python-headless>=4.8,<5"]
+
+[project.scripts]
+lightfloodnet-g0 = "lightfloodnet_g0.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["lightfloodnet_g0*"]
