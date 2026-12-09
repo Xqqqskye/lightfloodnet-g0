@@ -47,9 +47,22 @@ G0 was evaluated with four-view test-time augmentation on **111 Sen1Floods11 tes
 
 Across the **109 chips** with defined boundary scores, G0 scored **43.70% boundary F1** and **17.07% boundary IoU**, both at 2 pixels.
 
+![G0 IoU, precision, recall and F1 averaged per chip and computed from pooled pixels.](docs/figures/g0-macro-pooled.png)
+
+<details>
+<summary>Per-chip IoU distribution and boundary scores</summary>
+
+![Histogram of per-chip test IoU and box plots for Sri Lanka and the USA.](docs/figures/g0-iou-distribution.png)
+
+![Mean boundary F1 at 1, 2 and 3 pixels and mean boundary IoU at 2 pixels.](docs/figures/g0-boundary-metrics.png)
+
+</details>
+
 ### Small water bodies
 
 On the 39 chips with less than 1% reference water coverage, G0 scored **28.48% macro IoU**. A reference water object counts as recovered when the prediction covers at least 50% of its pixels.
+
+![G0 IoU, precision, recall and F1 grouped by the reference water fraction in each test chip.](docs/figures/g0-water-coverage.png)
 
 | Reference object area | Reference objects | Recovered objects | Object recall |
 | --- | ---: | ---: | ---: |
@@ -57,6 +70,27 @@ On the 39 chips with less than 1% reference water coverage, G0 scored **28.48% m
 | 17–64 pixels | 1,876 | 459 | 24.47% |
 | 65–256 pixels | 965 | 452 | 46.84% |
 | 257+ pixels | 516 | 334 | 64.73% |
+
+![G0 water-object recall for connected components of 1–16, 17–64, 65–256 and 257 or more pixels.](docs/figures/g0-object-recall.png)
+
+### Prediction examples
+
+Each row shows Sentinel-1 VV and VH, the hand-labeled water mask, the G0 prediction and a pixel error map. The selected chips show a larger inundated area, sparse water and a case with substantial false positives. [Sen1Floods11 data](https://github.com/cloudtostreet/Sen1Floods11)
+
+![G0 predictions and error maps for Sri-Lanka_612594, USA_1039203 and USA_519181, with IoU of 80.61%, 46.60% and 34.07%, respectively.](docs/figures/g0-prediction-examples.png)
+
+<details>
+<summary>Three more prediction examples</summary>
+
+![G0 predictions and error maps for Sri-Lanka_152185, USA_778194 and USA_198411.](docs/figures/g0-prediction-examples-extra.png)
+
+</details>
+
+### Training and validation curves
+
+The selected checkpoint came from **epoch 47**, which had the highest validation per-image IoU. Training stopped at epoch 67. The validation curves were computed without test-time augmentation.
+
+![G0 training loss and validation IoU and boundary F1 across 67 epochs, with the selected checkpoint marked at epoch 47.](docs/figures/g0-training-validation.png)
 
 ## Install
 
