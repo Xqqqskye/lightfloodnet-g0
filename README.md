@@ -4,12 +4,57 @@ G0 is a lightweight model for segmenting surface water in flood-event Sentinel-1
 
 The project contains one implementation of the G0 training and evaluation workflow. Existing G0 model state dictionaries load with their original parameter names.
 
-| Historical experiment | Trainable parameters | Per-image mean water IoU | Per-image mean water F1 |
-| --- | ---: | ---: | ---: |
-| Retrained original LightFloodNet | 1,568,879 | 36.24% | 48.23% |
-| G0 | 1,155,408 | 39.89% | 52.16% |
+## Parameter comparison
 
-The historical runs used the same 111 test images and test-time augmentation. The original-model checkpoint was selected by validation boundary F1, and G0 by validation mean IoU. These results describe the two runs and do not isolate the contribution of any single change.
+G0 reduces the trainable parameter count from **1,568,879 to 1,155,408**, a net saving of **413,471 parameters (26.4%)**. The four upsampling layers account for the reduction. Replacing the transposed convolutions with 1×1 projections and DySample cuts their parameter count from 696,800 to 190,048, saving enough to add learned downsampling and cross-scale fusion.
+
+![Parameter comparison. Original LightFloodNet has 1,568,879 trainable parameters and G0 has 1,155,408. The upsampling layers account for 696,800 and 190,048 parameters, respectively.](docs/figures/parameter-comparison.svg)
+
+| Architecture change | Parameter change | Running total |
+| --- | ---: | ---: |
+| Original LightFloodNet | — | 1,568,879 |
+| Replace four transposed convolutions with 1×1 projections and DySample | −506,752 | 1,062,127 |
+| Add two learned downsampling stages | +86,144 | 1,148,271 |
+| Add cross-scale fusion head and learnable fusion weight | +7,137 | 1,155,408 |
+| **G0 vs. original LightFloodNet** | **−413,471 (−26.4%)** | **1,155,408** |
+
+## Test results
+
+The table compares the retrained original LightFloodNet baseline with G0 on the same **111 Sen1Floods11 test chips** from Sri Lanka and the USA. Both runs used test-time augmentation. Macro scores average chips equally, and pooled scores combine pixel counts before calculating the metric. Boundary scores use the **109 chips** with defined scores for both models.
+
+| Metric | Original LightFloodNet | LightFloodNet-G0 | Change (pp) |
+| --- | ---: | ---: | ---: |
+| **Macro water IoU** | 36.24% | **39.89%** | **+3.65** |
+| Macro water F1 | 48.23% | 52.16% | +3.93 |
+| Macro water precision | 61.29% | 60.81% | −0.48 |
+| Macro water recall | 49.79% | 53.93% | +4.14 |
+| **Pooled water IoU** | 59.75% | **63.20%** | **+3.45** |
+| Pooled water F1 | 74.80% | 77.45% | +2.65 |
+| Pooled water precision | 75.74% | 77.76% | +2.02 |
+| Pooled water recall | 73.89% | 77.14% | +3.25 |
+| **Boundary F1 @ 2 px** | 39.78% | **43.70%** | **+3.92** |
+| Boundary IoU @ 2 px | 15.48% | 17.07% | +1.58 |
+
+The baseline checkpoint was selected by validation boundary F1, and G0 by validation mean IoU. The reported runs differ in architecture, crop sampling, and checkpoint selection.
+
+### Small water bodies
+
+Macro IoU on chips with less than 1% reference water coverage increased from 25.22% to 28.48% (39 chips). A reference object is counted as recovered when the prediction covers at least 50% of its pixels.
+
+| Reference object area | Objects | Original recall | G0 recall |
+| --- | ---: | ---: | ---: |
+| 1–16 pixels | 5,135 | 15.56% | 15.87% |
+| 17–64 pixels | 1,876 | 22.76% | 24.47% |
+| 65–256 pixels | 965 | 40.93% | 46.84% |
+| 257+ pixels | 516 | 61.82% | 64.73% |
+
+![Sentinel-1 inputs, reference mask, original LightFloodNet prediction, and G0 prediction for USA_778194. G0 recovers more fragmented water patches and also produces more false positives on this chip.](docs/figures/usa-778194-comparison.png)
+
+*Selected test example, USA_778194. IoU increased from 9.92% to 58.80%. Missed water pixels fell from 3,456 to 1,027, while false positives rose from 14 to 943.*
+
+## Architecture
+
+![G0 encoder, decoder, skip connections, and cross-scale fusion. The final two downsampling stages are learnable, and all four decoder stages use DySample.](docs/figures/g0-architecture.png)
 
 ## Install
 
